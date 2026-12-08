@@ -6,6 +6,7 @@ import {
   Expand,
   Film,
   Image as ImageIcon,
+  Loader2,
   Maximize2,
   Pause,
   Play,
@@ -44,6 +45,7 @@ function VerticalVideoCard({
 }: VideoCardProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isBuffering, setIsBuffering] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -59,22 +61,35 @@ function VerticalVideoCard({
     }
   }, [isActiveInline]);
 
+  const warmUpMetadata = () => {
+    const el = videoRef.current;
+    if (el && el.preload === "none") {
+      el.preload = "metadata";
+    }
+  };
+
   const handlePlayPauseClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     const el = videoRef.current;
     if (!el || videoError) return;
 
     if (el.paused) {
+      setIsBuffering(true);
       onToggleInlinePlay(video.id);
       el.play()
         .then(() => {
           setIsPlaying(true);
           setHasStarted(true);
+          setIsBuffering(false);
         })
-        .catch(() => setIsPlaying(false));
+        .catch(() => {
+          setIsPlaying(false);
+          setIsBuffering(false);
+        });
     } else {
       el.pause();
       setIsPlaying(false);
+      setIsBuffering(false);
     }
   };
 
@@ -99,11 +114,16 @@ function VerticalVideoCard({
   return (
     <TiltCard
       maxTilt={5}
+      disabled={isPlaying}
       className="group p-3"
       innerClassName="flex flex-col"
     >
       {/* Vertical 9:16 Video Frame */}
-      <div className="relative w-full shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#08080A] aspect-[9/16]">
+      <div
+        onPointerEnter={warmUpMetadata}
+        onTouchStart={warmUpMetadata}
+        className="relative w-full shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#08080A] aspect-[9/16]"
+      >
         {videoError ? (
           <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-4 text-center">
             <VideoOff className="h-6 w-6 text-amber-300" />
@@ -123,13 +143,24 @@ function VerticalVideoCard({
               playsInline
               preload="none"
               onClick={handlePlayPauseClick}
+              onWaiting={() => setIsBuffering(true)}
+              onCanPlay={() => setIsBuffering(false)}
+              onPlaying={() => {
+                setIsPlaying(true);
+                setHasStarted(true);
+                setIsBuffering(false);
+              }}
               onPlay={() => {
                 setIsPlaying(true);
                 setHasStarted(true);
               }}
-              onPause={() => setIsPlaying(false)}
+              onPause={() => {
+                setIsPlaying(false);
+                setIsBuffering(false);
+              }}
               onEnded={() => {
                 setIsPlaying(false);
+                setIsBuffering(false);
                 setProgress(0);
               }}
               onTimeUpdate={(e) => {
@@ -159,17 +190,17 @@ function VerticalVideoCard({
               </div>
             )}
 
-            {/* Top Overlay Pills */}
+            {/* Top Overlay Pills (no backdrop-blur over live video for 0 GPU lag) */}
             <div className="pointer-events-none absolute top-2.5 right-2.5 left-2.5 z-20 flex items-center justify-between gap-2">
-              <span className="rounded-full border border-white/15 bg-black/65 px-2.5 py-1 font-mono text-[10px] text-white backdrop-blur-md">
+              <span className="rounded-full border border-white/15 bg-black/80 px-2.5 py-1 font-mono text-[10px] text-white">
                 {video.index} · 9:16
               </span>
-              <span className="rounded-full border border-white/15 bg-black/65 px-2.5 py-1 font-mono text-[10px] text-[#E4E4E7] backdrop-blur-md tabular-nums">
+              <span className="rounded-full border border-white/15 bg-black/80 px-2.5 py-1 font-mono text-[10px] text-[#E4E4E7] tabular-nums">
                 {video.duration}
               </span>
             </div>
 
-            {/* Center Play/Pause Button (visible when paused or hovered) */}
+            {/* Center Play/Pause Button (visible when paused, buffering, or hovered) */}
             <button
               type="button"
               onClick={handlePlayPauseClick}
@@ -177,21 +208,23 @@ function VerticalVideoCard({
                 isPlaying ? `Pause ${video.title}` : `Play ${video.title}`
               }
               className={cn(
-                "absolute top-1/2 left-1/2 z-30 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/60 text-white backdrop-blur-md transition-[opacity,transform,background-color,border-color] duration-200 hover:scale-105 hover:border-[#356BFF] hover:bg-[#356BFF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#356BFF]",
-                isPlaying
+                "absolute top-1/2 left-1/2 z-30 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/80 text-white transition-[opacity,transform,background-color,border-color] duration-200 hover:scale-105 hover:border-[#356BFF] hover:bg-[#356BFF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#356BFF]",
+                isPlaying && !isBuffering
                   ? "opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
                   : "opacity-100"
               )}
             >
-              {isPlaying ? (
+              {isBuffering ? (
+                <Loader2 className="h-5 w-5 animate-spin text-[#6F96FF]" />
+              ) : isPlaying ? (
                 <Pause className="h-5 w-5 fill-current" />
               ) : (
                 <Play className="ml-0.5 h-5 w-5 fill-current" />
               )}
             </button>
 
-            {/* Bottom Controls Overlay */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/90 via-black/45 to-transparent p-2.5 pt-8">
+            {/* Bottom Controls Overlay (no backdrop-blur over live video) */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/95 via-black/50 to-transparent p-2.5 pt-8">
               {/* Thin playback progress bar */}
               {hasStarted && (
                 <div className="mb-2 h-1 w-full overflow-hidden rounded-full bg-white/20">
@@ -207,7 +240,7 @@ function VerticalVideoCard({
                   type="button"
                   onClick={handlePlayPauseClick}
                   aria-label={isPlaying ? "Pause clip" : "Play clip"}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-3 text-xs font-medium text-white backdrop-blur-md transition-colors hover:border-[#356BFF] hover:bg-[#356BFF]"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-white/15 bg-black/80 px-3 text-xs font-medium text-white transition-colors hover:border-[#356BFF] hover:bg-[#356BFF]"
                 >
                   {isPlaying ? (
                     <>
@@ -228,7 +261,7 @@ function VerticalVideoCard({
                       type="button"
                       onClick={handleMuteToggle}
                       aria-label={isMuted ? "Unmute clip" : "Mute clip"}
-                      className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/60 text-white backdrop-blur-md transition-colors hover:border-white/35 hover:bg-black/80"
+                      className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/80 text-white transition-colors hover:border-white/35 hover:bg-black"
                     >
                       {isMuted ? (
                         <VolumeX className="h-4 w-4" />
@@ -242,7 +275,7 @@ function VerticalVideoCard({
                     type="button"
                     onClick={handleExpandClick}
                     aria-label={`Open ${video.title} in lightbox`}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/60 text-white backdrop-blur-md transition-colors hover:border-[#356BFF] hover:bg-[#356BFF]"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/80 text-white transition-colors hover:border-[#356BFF] hover:bg-[#356BFF]"
                   >
                     <Maximize2 className="h-4 w-4" />
                   </button>

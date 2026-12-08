@@ -5,7 +5,7 @@ import * as THREE from "three";
 
 /**
  * Lightweight Three.js depth field behind the hero & upper viewport.
- * Responds to both desktop mouse movement and mobile touch/finger gestures.
+ * Automatically pauses rendering when scrolled off-screen so video playback gets 100% GPU headroom.
  */
 export function AmbientSceneCanvas() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -21,6 +21,7 @@ export function AmbientSceneCanvas() {
 
     let renderer: THREE.WebGLRenderer | null = null;
     let animationFrameId = 0;
+    let isInViewport = true;
 
     try {
       const scene = new THREE.Scene();
@@ -40,7 +41,6 @@ export function AmbientSceneCanvas() {
       renderer.setClearColor(0x000000, 0);
       container.appendChild(renderer.domElement);
 
-      // Subtle floating dust particles
       const particleCount = 130;
       const positions = new Float32Array(particleCount * 3);
       const colors = new Float32Array(particleCount * 3);
@@ -79,7 +79,6 @@ export function AmbientSceneCanvas() {
       const particles = new THREE.Points(particleGeometry, particleMaterial);
       scene.add(particles);
 
-      // Subtle wireframe orbital rings representing repurposing orbit
       const ringGeo1 = new THREE.TorusGeometry(4.4, 0.012, 12, 96);
       const ringMat1 = new THREE.MeshBasicMaterial({
         color: 0x356bff,
@@ -106,6 +105,7 @@ export function AmbientSceneCanvas() {
       let targetY = 0;
 
       const updateTargetFromCoords = (clientX: number, clientY: number) => {
+        if (!isInViewport) return;
         const w = window.innerWidth || 1;
         const h = window.innerHeight || 1;
         targetX = (clientX / w - 0.5) * 1.1;
@@ -131,22 +131,14 @@ export function AmbientSceneCanvas() {
         renderer.setSize(w, h);
       };
 
-      window.addEventListener("pointermove", handlePointerMove, {
-        passive: true,
-      });
-      window.addEventListener("touchstart", handleTouchStartOrMove, {
-        passive: true,
-      });
-      window.addEventListener("touchmove", handleTouchStartOrMove, {
-        passive: true,
-      });
-      window.addEventListener("resize", handleResize, { passive: true });
-
       const clock = new THREE.Clock();
 
       const animate = () => {
+        if (!isInViewport || document.hidden) {
+          animationFrameId = 0;
+          return;
+        }
         animationFrameId = window.requestAnimationFrame(animate);
-        if (document.hidden) return;
 
         const elapsed = clock.getElapsedTime();
         particles.rotation.y = elapsed * 0.025 + targetX * 0.16;
@@ -163,14 +155,60 @@ export function AmbientSceneCanvas() {
         renderer?.render(scene, camera);
       };
 
-      animate();
+      const startLoop = () => {
+        if (animationFrameId === 0 && isInViewport && !document.hidden) {
+          clock.getDelta();
+          animate();
+        }
+      };
+
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          isInViewport = entry.isIntersecting;
+          if (isInViewport) {
+            startLoop();
+          } else if (animationFrameId !== 0) {
+            window.cancelAnimationFrame(animationFrameId);
+            animationFrameId = 0;
+          }
+        },
+        { threshold: 0.01 }
+      );
+      observer.observe(container);
+
+      const handleVisibilityChange = () => {
+        if (document.hidden && animationFrameId !== 0) {
+          window.cancelAnimationFrame(animationFrameId);
+          animationFrameId = 0;
+        } else if (!document.hidden) {
+          startLoop();
+        }
+      };
+
+      window.addEventListener("pointermove", handlePointerMove, {
+        passive: true,
+      });
+      window.addEventListener("touchstart", handleTouchStartOrMove, {
+        passive: true,
+      });
+      window.addEventListener("touchmove", handleTouchStartOrMove, {
+        passive: true,
+      });
+      window.addEventListener("resize", handleResize, { passive: true });
+      document.addEventListener("visibilitychange", handleVisibilityChange);
+
+      startLoop();
 
       return () => {
-        window.cancelAnimationFrame(animationFrameId);
+        observer.disconnect();
+        if (animationFrameId !== 0) {
+          window.cancelAnimationFrame(animationFrameId);
+        }
         window.removeEventListener("pointermove", handlePointerMove);
         window.removeEventListener("touchstart", handleTouchStartOrMove);
         window.removeEventListener("touchmove", handleTouchStartOrMove);
         window.removeEventListener("resize", handleResize);
+        document.removeEventListener("visibilitychange", handleVisibilityChange);
         particleGeometry.dispose();
         particleMaterial.dispose();
         ringGeo1.dispose();

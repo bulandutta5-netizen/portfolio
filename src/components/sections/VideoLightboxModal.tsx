@@ -7,6 +7,7 @@ import {
   ArrowRight,
   CheckCircle2,
   Film,
+  Loader2,
   Pause,
   Play,
   VideoOff,
@@ -35,6 +36,7 @@ function formatTime(seconds: number): string {
 function CinemaVideoFrame({ video }: { video: VideoEditItem }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isBuffering, setIsBuffering] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -44,7 +46,7 @@ function CinemaVideoFrame({ video }: { video: VideoEditItem }) {
     const el = videoRef.current;
     if (!el) return;
     el.play().catch(() => {
-      // Autoplay blocked by browser policy; user can press play manually
+      setIsBuffering(false);
     });
   }, []);
 
@@ -95,20 +97,43 @@ function CinemaVideoFrame({ video }: { video: VideoEditItem }) {
             src={video.videoSrc}
             poster={video.thumbnailSrc}
             playsInline
-            preload="metadata"
+            preload="auto"
             onClick={togglePlay}
+            onWaiting={() => setIsBuffering(true)}
+            onCanPlay={() => setIsBuffering(false)}
+            onPlaying={() => {
+              setIsPlaying(true);
+              setIsBuffering(false);
+            }}
             onPlay={() => setIsPlaying(true)}
-            onPause={() => setIsPlaying(false)}
-            onEnded={() => setIsPlaying(false)}
+            onPause={() => {
+              setIsPlaying(false);
+              setIsBuffering(false);
+            }}
+            onEnded={() => {
+              setIsPlaying(false);
+              setIsBuffering(false);
+            }}
             onLoadedMetadata={(e) =>
               setDuration(e.currentTarget.duration || 0)
             }
             onTimeUpdate={(e) =>
               setCurrentTime(e.currentTarget.currentTime || 0)
             }
-            onError={() => setVideoError(true)}
+            onError={() => {
+              setVideoError(true);
+              setIsBuffering(false);
+            }}
             className="h-full w-full cursor-pointer object-cover"
           />
+
+          {isBuffering && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-black/75 text-[#6F96FF]">
+                <Loader2 className="h-5 w-5 animate-spin" />
+              </div>
+            </div>
+          )}
 
           {/* Custom Bottom Video Scrubber & Controls */}
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/70 to-transparent px-3.5 pt-8 pb-3">

@@ -16,6 +16,7 @@ interface TiltCardProps {
   innerClassName?: string;
   maxTilt?: number;
   glowColor?: string;
+  disabled?: boolean;
 }
 
 /**
@@ -27,9 +28,10 @@ export function TiltCard({
   innerClassName,
   maxTilt = 7,
   glowColor = "rgba(53, 107, 255, 0.18)",
+  disabled = false,
 }: TiltCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useReducedMotion() || disabled;
   const [active, setActive] = useState(false);
 
   const rotateX = useMotionValue(0);
