@@ -30,13 +30,13 @@ export function HeroSection() {
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-40 left-1/4 h-[520px] w-[520px] rounded-full bg-[#356BFF]/10 blur-[140px]"
+        className="pointer-events-none absolute -top-40 left-1/4 h-[420px] w-full max-w-[520px] rounded-full bg-[#356BFF]/10 blur-[140px]"
       />
 
       <div className="relative z-20 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-8">
           {/* Left Editorial Copy (immediately visible on first paint) */}
-          <div className="lg:col-span-6">
+          <div className="min-w-0 lg:col-span-6">
             <div className="mb-6 flex flex-wrap items-center gap-3">
               <div className="glass-pill inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-2xl px-3.5 py-2 sm:rounded-full sm:py-1.5">
                 <span className="inline-flex items-center gap-2 whitespace-nowrap">
@@ -92,7 +92,7 @@ export function HeroSection() {
           </div>
 
           {/* Right 3D Repurposing Showcase */}
-          <div className="lg:col-span-6">
+          <div className="min-w-0 lg:col-span-6">
             <Hero3DStage />
           </div>
         </div>

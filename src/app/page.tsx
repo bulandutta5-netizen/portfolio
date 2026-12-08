@@ -12,7 +12,7 @@ import { ContactSection } from "@/components/sections/ContactSection";
 
 export default function HomePage() {
   return (
-    <div className="relative min-h-screen bg-[#080808] text-white">
+    <div className="relative min-h-screen overflow-x-clip bg-[#080808] text-white">
       <ScrollProgress />
       <CursorSpotlight />
       <Navbar />

@@ -34,7 +34,7 @@ export function WorkflowSection() {
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/2 h-[340px] w-[760px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#356BFF]/[0.06] blur-[150px]"
+        className="pointer-events-none absolute top-1/2 left-1/2 h-[340px] w-full max-w-[760px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#356BFF]/[0.06] blur-[150px]"
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -78,7 +78,7 @@ export function WorkflowSection() {
               return (
                   <motion.div
                   key={item.step}
-                  initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+                  initial={shouldReduceMotion ? false : { opacity: 0.92, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.05 }}
                   transition={{
@@ -147,9 +147,9 @@ export function WorkflowSection() {
             return (
               <motion.div
                 key={item.step}
-                initial={shouldReduceMotion ? false : { opacity: 0, x: -12 }}
+                initial={shouldReduceMotion ? false : { opacity: 0.92, x: -8 }}
                 whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, margin: "-40px" }}
+                viewport={{ once: true, amount: 0.05 }}
                 transition={{ duration: 0.45, delay: idx * 0.05 }}
                 className="relative flex items-start gap-4 pl-1"
               >

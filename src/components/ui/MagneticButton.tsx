@@ -21,7 +21,7 @@ interface MagneticButtonProps {
 }
 
 /**
- * Magnetic CTA button or anchor with spring hover pull and tactile active scale.
+ * Magnetic CTA button or anchor with spring pull on hover/touch and tactile active scale.
  */
 export function MagneticButton({
   children,
@@ -42,16 +42,16 @@ export function MagneticButton({
   const springX = useSpring(x, { stiffness: 320, damping: 20, mass: 0.35 });
   const springY = useSpring(y, { stiffness: 320, damping: 20, mass: 0.35 });
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (shouldReduceMotion || e.pointerType !== "mouse" || !ref.current) return;
+  const updateOffset = (clientX: number, clientY: number) => {
+    if (shouldReduceMotion || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
-    const dx = e.clientX - (rect.left + rect.width / 2);
-    const dy = e.clientY - (rect.top + rect.height / 2);
+    const dx = Math.max(-24, Math.min(24, clientX - (rect.left + rect.width / 2)));
+    const dy = Math.max(-24, Math.min(24, clientY - (rect.top + rect.height / 2)));
     x.set(dx * strength);
     y.set(dy * strength);
   };
 
-  const handlePointerLeave = () => {
+  const resetOffset = () => {
     x.set(0);
     y.set(0);
   };
@@ -71,10 +71,16 @@ export function MagneticButton({
   return (
     <motion.div
       ref={ref}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      style={{ x: shouldReduceMotion ? 0 : springX, y: shouldReduceMotion ? 0 : springY }}
-      className="inline-block"
+      onPointerMove={(e) => updateOffset(e.clientX, e.clientY)}
+      onPointerDown={(e) => updateOffset(e.clientX, e.clientY)}
+      onPointerUp={resetOffset}
+      onPointerCancel={resetOffset}
+      onPointerLeave={resetOffset}
+      style={{
+        x: shouldReduceMotion ? 0 : springX,
+        y: shouldReduceMotion ? 0 : springY,
+      }}
+      className="inline-block max-w-full"
     >
       {href ? (
         <a

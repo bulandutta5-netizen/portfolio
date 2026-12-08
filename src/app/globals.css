@@ -31,6 +31,8 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color-scheme: dark;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 body {
@@ -38,6 +40,7 @@ body {
   color: var(--text-primary);
   font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   overflow-x: clip;
+  max-width: 100%;
 }
 
 ::selection {

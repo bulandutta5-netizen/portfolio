@@ -51,22 +51,22 @@ export function AboutSection() {
   return (
     <section
       id="about"
-      className="relative border-t border-white/[0.06] py-24 sm:py-32"
+      className="relative overflow-hidden border-t border-white/[0.06] py-24 sm:py-32"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Left Narrative */}
-          <div className="lg:col-span-6">
+          <div className="min-w-0 lg:col-span-6">
             <SectionHeading
               eyebrow="01 · About Bikranta"
               title="Turning Ideas Into Content That Travels."
             />
 
             <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+              initial={shouldReduceMotion ? false : { opacity: 0.92, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.55, delay: 0.1 }}
+              viewport={{ once: true, amount: 0.04 }}
+              transition={{ duration: 0.4, delay: 0.05 }}
               className="mt-8 space-y-5 text-base leading-relaxed text-[#A0A0A0] text-pretty sm:text-[1.0625rem]"
             >
               <p>
@@ -86,10 +86,10 @@ export function AboutSection() {
 
             {/* Six core discipline chips */}
             <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+              initial={shouldReduceMotion ? false : { opacity: 0.92, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.55, delay: 0.18 }}
+              viewport={{ once: true, amount: 0.04 }}
+              transition={{ duration: 0.4, delay: 0.08 }}
               className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2"
             >
               {ABOUT_CAPABILITIES.map((cap, index) => {
@@ -113,16 +113,16 @@ export function AboutSection() {
 
           {/* Right 3D Architectural Repurposing Matrix */}
           <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
+            initial={shouldReduceMotion ? false : { opacity: 0.92, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.65, delay: 0.15 }}
-            className="lg:col-span-6"
+            viewport={{ once: true, amount: 0.04 }}
+            transition={{ duration: 0.45, delay: 0.08 }}
+            className="min-w-0 lg:col-span-6"
           >
             <TiltCard maxTilt={5} className="p-6 sm:p-8">
-              <div className="flex items-center justify-between border-b border-white/[0.08] pb-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-5">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#356BFF]/40 bg-[#356BFF]/15 text-[#6F96FF]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#356BFF]/40 bg-[#356BFF]/15 text-[#6F96FF]">
                     <Mic className="h-5 w-5" />
                   </div>
                   <div>
@@ -134,7 +134,7 @@ export function AboutSection() {
                     </h3>
                   </div>
                 </div>
-                <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-mono text-[11px] text-[#A0A0A0]">
+                <span className="shrink-0 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-mono text-[11px] text-[#A0A0A0]">
                   Multi-Format
                 </span>
               </div>

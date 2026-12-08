@@ -19,12 +19,12 @@ export function ServicesSection() {
   return (
     <section
       id="services"
-      className="relative border-t border-white/[0.06] bg-[#0A0A0B] py-24 sm:py-32"
+      className="relative overflow-hidden border-t border-white/[0.06] bg-[#0A0A0B] py-24 sm:py-32"
     >
       {/* Subtle background glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-1/2 h-[320px] w-[720px] -translate-x-1/2 rounded-full bg-[#356BFF]/[0.06] blur-[140px]"
+        className="pointer-events-none absolute top-0 left-1/2 h-[320px] w-full max-w-[720px] -translate-x-1/2 rounded-full bg-[#356BFF]/[0.06] blur-[140px]"
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -45,7 +45,7 @@ export function ServicesSection() {
             return (
               <motion.div
                 key={service.number}
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+                initial={shouldReduceMotion ? false : { opacity: 0.92, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.05 }}
                 transition={{

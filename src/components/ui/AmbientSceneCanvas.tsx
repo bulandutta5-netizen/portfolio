@@ -5,7 +5,7 @@ import * as THREE from "three";
 
 /**
  * Lightweight Three.js depth field behind the hero & upper viewport.
- * Gracefully degrades to no-op if WebGL is unavailable or reduced motion is enabled.
+ * Responds to both desktop mouse movement and mobile touch/finger gestures.
  */
 export function AmbientSceneCanvas() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -72,7 +72,7 @@ export function AmbientSceneCanvas() {
         size: 0.055,
         vertexColors: true,
         transparent: true,
-        opacity: 0.48,
+        opacity: 0.52,
         depthWrite: false,
       });
 
@@ -84,7 +84,7 @@ export function AmbientSceneCanvas() {
       const ringMat1 = new THREE.MeshBasicMaterial({
         color: 0x356bff,
         transparent: true,
-        opacity: 0.14,
+        opacity: 0.16,
       });
       const ring1 = new THREE.Mesh(ringGeo1, ringMat1);
       ring1.position.set(2.4, 0.2, -2.5);
@@ -95,7 +95,7 @@ export function AmbientSceneCanvas() {
       const ringMat2 = new THREE.MeshBasicMaterial({
         color: 0xffffff,
         transparent: true,
-        opacity: 0.06,
+        opacity: 0.07,
       });
       const ring2 = new THREE.Mesh(ringGeo2, ringMat2);
       ring2.position.set(2.4, 0.2, -2.5);
@@ -105,10 +105,21 @@ export function AmbientSceneCanvas() {
       let targetX = 0;
       let targetY = 0;
 
+      const updateTargetFromCoords = (clientX: number, clientY: number) => {
+        const w = window.innerWidth || 1;
+        const h = window.innerHeight || 1;
+        targetX = (clientX / w - 0.5) * 1.1;
+        targetY = -(clientY / h - 0.5) * 0.8;
+      };
+
       const handlePointerMove = (e: PointerEvent) => {
-        if (e.pointerType !== "mouse") return;
-        targetX = (e.clientX / window.innerWidth - 0.5) * 0.8;
-        targetY = -(e.clientY / window.innerHeight - 0.5) * 0.5;
+        updateTargetFromCoords(e.clientX, e.clientY);
+      };
+
+      const handleTouchStartOrMove = (e: TouchEvent) => {
+        const touch = e.touches[0];
+        if (!touch) return;
+        updateTargetFromCoords(touch.clientX, touch.clientY);
       };
 
       const handleResize = () => {
@@ -123,6 +134,12 @@ export function AmbientSceneCanvas() {
       window.addEventListener("pointermove", handlePointerMove, {
         passive: true,
       });
+      window.addEventListener("touchstart", handleTouchStartOrMove, {
+        passive: true,
+      });
+      window.addEventListener("touchmove", handleTouchStartOrMove, {
+        passive: true,
+      });
       window.addEventListener("resize", handleResize, { passive: true });
 
       const clock = new THREE.Clock();
@@ -132,16 +149,16 @@ export function AmbientSceneCanvas() {
         if (document.hidden) return;
 
         const elapsed = clock.getElapsedTime();
-        particles.rotation.y = elapsed * 0.025 + targetX * 0.12;
-        particles.rotation.x = Math.sin(elapsed * 0.1) * 0.04 + targetY * 0.08;
+        particles.rotation.y = elapsed * 0.025 + targetX * 0.16;
+        particles.rotation.x = Math.sin(elapsed * 0.1) * 0.04 + targetY * 0.12;
 
         ring1.rotation.z = elapsed * 0.06;
-        ring1.rotation.y = Math.PI * 0.12 + targetX * 0.18;
+        ring1.rotation.y = Math.PI * 0.12 + targetX * 0.24;
         ring2.rotation.z = -elapsed * 0.045;
-        ring2.rotation.x = -Math.PI * 0.28 + targetY * 0.16;
+        ring2.rotation.x = -Math.PI * 0.28 + targetY * 0.22;
 
-        camera.position.x += (targetX * 0.45 - camera.position.x) * 0.035;
-        camera.position.y += (targetY * 0.35 - camera.position.y) * 0.035;
+        camera.position.x += (targetX * 0.55 - camera.position.x) * 0.045;
+        camera.position.y += (targetY * 0.45 - camera.position.y) * 0.045;
 
         renderer?.render(scene, camera);
       };
@@ -151,6 +168,8 @@ export function AmbientSceneCanvas() {
       return () => {
         window.cancelAnimationFrame(animationFrameId);
         window.removeEventListener("pointermove", handlePointerMove);
+        window.removeEventListener("touchstart", handleTouchStartOrMove);
+        window.removeEventListener("touchmove", handleTouchStartOrMove);
         window.removeEventListener("resize", handleResize);
         particleGeometry.dispose();
         particleMaterial.dispose();
@@ -164,7 +183,6 @@ export function AmbientSceneCanvas() {
         }
       };
     } catch {
-      // Fallback cleanly when WebGL is disabled in headless or low-capability environments
       return undefined;
     }
   }, []);

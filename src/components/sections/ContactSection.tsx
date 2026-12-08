@@ -43,15 +43,15 @@ export function ContactSection() {
       {/* Dramatic radial glow behind final CTA */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/2 h-[420px] w-[760px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#356BFF]/14 blur-[150px]"
+        className="pointer-events-none absolute top-1/2 left-1/2 h-[420px] w-full max-w-[760px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#356BFF]/14 blur-[150px]"
       />
 
       <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <motion.div
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
+          initial={shouldReduceMotion ? false : { opacity: 0.92, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          viewport={{ once: true, amount: 0.02 }}
+          transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
           className="glass-panel relative overflow-hidden rounded-3xl p-8 text-center sm:p-12 lg:p-16"
         >
           {/* Top hairline highlight */}
@@ -91,10 +91,10 @@ export function ContactSection() {
             <button
               type="button"
               onClick={handleCopyEmail}
-              className="inline-flex min-h-[48px] items-center gap-2.5 rounded-full border border-white/12 bg-white/[0.04] px-5 py-3 text-sm text-[#E4E4E7] transition-colors hover:border-[#356BFF]/50 hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#356BFF]"
+              className="inline-flex min-h-[48px] max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-4 py-3 text-xs text-[#E4E4E7] transition-colors hover:border-[#356BFF]/50 hover:bg-white/[0.08] sm:gap-2.5 sm:px-5 sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#356BFF]"
             >
-              <Mail className="h-4 w-4 text-[#356BFF]" />
-              <span>{SITE_CONFIG.email}</span>
+              <Mail className="h-4 w-4 shrink-0 text-[#356BFF]" />
+              <span className="break-all">{SITE_CONFIG.email}</span>
               <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-white/[0.07] px-2 py-0.5 font-mono text-[10px] text-[#A0A0A0]">
                 {copiedEmail ? (
                   <>

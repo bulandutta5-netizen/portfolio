@@ -324,7 +324,7 @@ export function FeaturedWorkSection() {
   return (
     <section
       id="work"
-      className="relative border-t border-white/[0.06] py-24 sm:py-32"
+      className="relative overflow-hidden border-t border-white/[0.06] py-24 sm:py-32"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header + Category Filter */}
@@ -396,7 +396,7 @@ export function FeaturedWorkSection() {
               {SOCIAL_POSTS.map((post, idx) => (
                 <motion.div
                   key={post.id}
-                  initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+                  initial={shouldReduceMotion ? false : { opacity: 0.92, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.05 }}
                   transition={{
@@ -429,11 +429,11 @@ export function FeaturedWorkSection() {
                         </div>
 
                         {/* Top Floating Index & Sample Pill */}
-                        <div className="pointer-events-none absolute top-4 right-4 left-4 flex items-center justify-between gap-2">
-                          <span className="rounded-full border border-white/15 bg-black/70 px-3 py-1 font-mono text-[10px] text-white backdrop-blur-md">
+                        <div className="pointer-events-none absolute top-3 right-3 left-3 flex items-center justify-between gap-2 sm:top-4 sm:right-4 sm:left-4">
+                          <span className="shrink-0 whitespace-nowrap rounded-full border border-white/15 bg-black/70 px-2.5 py-1 font-mono text-[9px] text-white backdrop-blur-md sm:px-3 sm:text-[10px]">
                             POST {post.index}
                           </span>
-                          <span className="rounded-full border border-white/10 bg-black/70 px-2.5 py-1 font-mono text-[10px] text-[#A0A0A0] backdrop-blur-md">
+                          <span className="truncate whitespace-nowrap rounded-full border border-white/10 bg-black/70 px-2.5 py-1 font-mono text-[9px] text-[#A0A0A0] backdrop-blur-md sm:text-[10px]">
                             {post.sampleBadge}
                           </span>
                         </div>
@@ -513,7 +513,7 @@ export function FeaturedWorkSection() {
               {VIDEO_EDITS.map((video, idx) => (
                 <motion.div
                   key={video.id}
-                  initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+                  initial={shouldReduceMotion ? false : { opacity: 0.92, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.05 }}
                   transition={{

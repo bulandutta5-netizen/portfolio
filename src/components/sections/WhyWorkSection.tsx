@@ -28,7 +28,7 @@ export function WhyWorkSection() {
   return (
     <section
       id="why-me"
-      className="relative border-t border-white/[0.06] py-24 sm:py-32"
+      className="relative overflow-hidden border-t border-white/[0.06] py-24 sm:py-32"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -49,7 +49,7 @@ export function WhyWorkSection() {
             return (
               <motion.div
                 key={item.id}
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+                initial={shouldReduceMotion ? false : { opacity: 0.92, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.05 }}
                 transition={{
